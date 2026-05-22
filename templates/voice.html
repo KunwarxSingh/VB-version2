@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mumbai Bank – Voice Agent</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --axis-red: #c81323;
+      --axis-dark: #8b0000;
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1a1a2e;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --green: #16a34a;
+      --rec: #dc2626;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 24px 16px 40px;
+      gap: 16px;
+    }
+
+    /* ── Tab Nav ─────────────────────────────────────────────── */
+    #navTabs {
+      display: flex;
+      gap: 6px;
+      background: var(--card);
+      border-radius: 12px;
+      padding: 5px;
+      box-shadow: 0 2px 12px rgba(0,0,0,.08);
+      width: 100%;
+      max-width: 480px;
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 10px 16px;
+      border: none;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all .2s;
+      background: transparent;
+      color: var(--muted);
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--axis-red), var(--axis-dark));
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(200,19,35,.3);
+    }
+    .tab-btn:hover:not(.active) { background: var(--bg); color: var(--text); }
+
+    /* ── Setup Screen ─────────────────────────────────────────── */
+    #setupScreen {
+      width: 100%;
+      max-width: 480px;
+      background: var(--card);
+      border-radius: 20px;
+      box-shadow: 0 8px 40px rgba(0,0,0,.12);
+      overflow: hidden;
+    }
+
+    .setup-header {
+      background: linear-gradient(135deg, var(--axis-red), var(--axis-dark));
+      color: #fff;
+      padding: 28px 24px 20px;
+      text-align: center;
+    }
+    .setup-header h1 { font-size: 22px; font-weight: 700; }
+    .setup-header p  { font-size: 13px; opacity: .85; margin-top: 4px; }
+
+    .setup-body { padding: 24px; }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 18px 0 10px;
+    }
+    .section-label:first-child { margin-top: 0; }
+
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .field-row.single { grid-template-columns: 1fr; }
+
+    .field { display: flex; flex-direction: column; }
+    .field label { font-size: 11px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+    .field input {
+      padding: 9px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+      transition: border-color .2s;
+    }
+    .field input:focus { outline: none; border-color: var(--axis-red); }
+
+    #startBtn {
+      width: 100%;
+      margin-top: 22px;
+      padding: 14px;
+      background: linear-gradient(135deg, var(--axis-red), var(--axis-dark));
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity .2s, transform .15s;
+    }
+    #startBtn:hover:not(:disabled) { transform: translateY(-1px); opacity: .93; }
+    #startBtn:disabled { opacity: .5; cursor: not-allowed; }
+
+    /* ── Call Screen ──────────────────────────────────────────── */
+    #callScreen {
+      display: none;
+      width: 100%;
+      max-width: 420px;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .call-topbar {
+      width: 100%;
+      background: linear-gradient(135deg, var(--axis-red), var(--axis-dark));
+      border-radius: 20px 20px 0 0;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .call-topbar .logo {
+      width: 36px; height: 36px;
+      background: rgba(255,255,255,.2);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
+    }
+    .call-topbar .info h2 { color: #fff; font-size: 16px; font-weight: 700; }
+    .call-topbar .info p  { color: rgba(255,255,255,.8); font-size: 12px; }
+    .call-topbar .timer  { margin-left: auto; color: rgba(255,255,255,.9); font-size: 13px; font-variant-numeric: tabular-nums; }
+
+    .avatar-area {
+      width: 100%;
+      background: var(--card);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 32px 20px 24px;
+      position: relative;
+    }
+    .avatar-ring-outer, .avatar-ring-inner {
+      position: absolute;
+      border-radius: 50%;
+      border: 2px solid var(--axis-red);
+      opacity: 0;
+    }
+    .avatar-ring-outer { width: 140px; height: 140px; }
+    .avatar-ring-inner { width: 120px; height: 120px; }
+
+    @keyframes pulse-ring {
+      0%   { transform: scale(.9); opacity: .6; }
+      100% { transform: scale(1.2); opacity: 0; }
+    }
+    .speaking .avatar-ring-outer { animation: pulse-ring 1.2s ease-out infinite; }
+    .speaking .avatar-ring-inner { animation: pulse-ring 1.2s ease-out .4s infinite; }
+
+    @keyframes pulse-listen {
+      0%   { transform: scale(.95); opacity: .35; }
+      100% { transform: scale(1.1);  opacity: 0; }
+    }
+    .listening .avatar-ring-outer { animation: pulse-listen 2.2s ease-out infinite; border-color: var(--green); }
+    .listening .avatar-ring-inner { animation: pulse-listen 2.2s ease-out .8s infinite; border-color: var(--green); }
+    #micBtn.muted { background: #9ca3af; color: #fff; box-shadow: none; }
+
+    .avatar {
+      width: 96px; height: 96px;
+      background: linear-gradient(135deg, var(--axis-red), var(--axis-dark));
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 40px;
+      z-index: 1;
+      box-shadow: 0 4px 20px rgba(200,19,35,.3);
+    }
+
+    .status-text { margin-top: 16px; font-size: 15px; font-weight: 600; color: var(--text); height: 24px; text-align: center; }
+    .status-sub  { font-size: 12px; color: var(--muted); margin-top: 4px; text-align: center; }
+
+    .mic-area {
+      width: 100%;
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      padding: 24px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    #micBtn {
+      width: 80px; height: 80px;
+      border-radius: 50%;
+      border: none;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 32px;
+      transition: background .2s, transform .15s, box-shadow .2s;
+      position: relative;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    #micBtn.idle      { background: #e5e7eb; color: #9ca3af; }
+    #micBtn.ready     { background: var(--green); color: #fff; box-shadow: 0 4px 16px rgba(22,163,74,.4); }
+    #micBtn.recording { background: var(--rec); color: #fff; box-shadow: 0 4px 20px rgba(220,38,38,.5); }
+    #micBtn.recording::after {
+      content: '';
+      position: absolute;
+      width: 96px; height: 96px;
+      border-radius: 50%;
+      border: 3px solid var(--rec);
+      animation: pulse-ring 1s ease-out infinite;
+    }
+    #micBtn:disabled, #micBtn.idle { cursor: not-allowed; }
+    .mic-hint { font-size: 12px; color: var(--muted); text-align: center; }
+
+    .transcript-area {
+      width: 100%;
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      border-radius: 0 0 20px 20px;
+      max-height: 200px;
+      overflow-y: auto;
+      padding: 12px 16px;
+    }
+    .transcript-area:empty::before {
+      content: 'Transcript will appear here…';
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      text-align: center;
+      padding: 8px 0;
+    }
+    .t-row { display: flex; gap: 8px; margin-bottom: 8px; font-size: 13px; line-height: 1.5; animation: fadeUp .25s ease; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .t-row .t-who { font-weight: 700; min-width: 36px; padding-top: 1px; }
+    .t-row.bot  .t-who { color: var(--axis-red); }
+    .t-row.user .t-who { color: var(--green); }
+    .t-row .t-text { color: var(--text); }
+
+    #endedBanner {
+      display: none;
+      width: 100%;
+      max-width: 420px;
+      background: #d1fae5;
+      border: 1.5px solid #6ee7b7;
+      border-radius: 10px;
+      padding: 14px 20px;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--green);
+    }
+    #viewDispositionsBtn {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 8px 18px;
+      background: var(--green);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* ── Dispositions Screen ─────────────────────────────────── */
+    #dispositionsScreen {
+      display: none;
+      width: 100%;
+      max-width: 680px;
+      background: var(--card);
+      border-radius: 20px;
+      box-shadow: 0 8px 40px rgba(0,0,0,.12);
+      overflow: hidden;
+    }
+    .disp-header {
+      background: linear-gradient(135deg, var(--axis-red), var(--axis-dark));
+      color: #fff;
+      padding: 20px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .disp-header h2 { font-size: 18px; font-weight: 700; }
+    .disp-header p  { font-size: 12px; opacity: .8; margin-top: 2px; }
+    #refreshBtn {
+      padding: 7px 16px;
+      background: rgba(255,255,255,.2);
+      border: 1.5px solid rgba(255,255,255,.4);
+      color: #fff;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* call list */
+    .call-list { padding: 0; }
+    .call-item { border-bottom: 1px solid var(--border); }
+    .call-item:last-child { border-bottom: none; }
+
+    .call-summary {
+      display: flex;
+      align-items: center;
+      padding: 14px 20px;
+      cursor: pointer;
+      transition: background .15s;
+      gap: 12px;
+      user-select: none;
+    }
+    .call-summary:hover { background: #fafafa; }
+
+    .call-num {
+      font-size: 12px;
+      font-weight: 700;
+      color: #fff;
+      background: var(--axis-red);
+      border-radius: 50%;
+      width: 28px; height: 28px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .call-meta { flex: 1; min-width: 0; }
+    .call-meta .name { font-weight: 700; font-size: 14px; }
+    .call-meta .sub  { font-size: 12px; color: var(--muted); margin-top: 1px; }
+    .call-dur { font-size: 13px; font-variant-numeric: tabular-nums; color: var(--muted); white-space: nowrap; }
+    .call-chevron { font-size: 12px; color: var(--muted); transition: transform .2s; flex-shrink: 0; }
+    .call-item.open .call-chevron { transform: rotate(90deg); }
+
+    /* disposition dropdown */
+    .call-dispositions {
+      display: none;
+      padding: 0 20px 16px 20px;
+      background: #f9fafb;
+      border-top: 1px solid var(--border);
+    }
+    .call-item.open .call-dispositions { display: block; }
+
+    .disp-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+    .disp-row:last-child { border-bottom: none; }
+    .disp-name { font-weight: 600; width: 180px; flex-shrink: 0; color: var(--text); }
+    .disp-yes  { color: #16a34a; font-weight: 700; flex-shrink: 0; }
+    .disp-no   { color: #9ca3af; font-weight: 600; flex-shrink: 0; }
+    .disp-detail { color: var(--muted); font-size: 12px; }
+    .disp-analyzing { color: #9ca3af; font-style: italic; font-size: 12px; }
+
+    #dispEmpty   { padding: 40px; text-align: center; color: var(--muted); font-size: 14px; }
+    #dispLoading { padding: 40px; text-align: center; color: var(--muted); font-size: 14px; }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+<!-- ── TAB NAV ──────────────────────────────────────────────── -->
+<div id="navTabs">
+  <button class="tab-btn active" id="tab-call" onclick="showTab('call')">📞 New Call</button>
+  <button class="tab-btn"        id="tab-phone" onclick="showTab('phone')">📱 Phone Call</button>
+  <button class="tab-btn"        id="tab-disp" onclick="showTab('dispositions')">📋 Dispositions</button>
+</div>
+
+<!-- ── SETUP SCREEN ─────────────────────────────────────────── -->
+<div id="setupScreen">
+  <div class="setup-header">
+    <h1>Mumbai Bank Voice Agent</h1>
+    <p>Collections Call Simulation</p>
+  </div>
+  <div class="setup-body">
+    <div class="section-label">Customer Details</div>
+    <div class="field-row">
+      <div class="field"><label>Customer Name (Hindi)</label><input id="v_customer_name_hi" value="Ramesh" /></div>
+      <div class="field"><label>Card Last 4 Digits</label><input id="v_CARDNO" value="2323" /></div>
+    </div>
+    <div class="section-label">Outstanding Details</div>
+    <div class="field-row">
+      <div class="field"><label>Last Statement Balance (₹)</label><input id="v_LASTSTMTBAL" value="11222" /></div>
+      <div class="field"><label>Minimum Amount Due (₹)</label><input id="v_MIN_AMT_DUE" value="1233" /></div>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>Total Outstanding (₹)</label><input id="v_TOTAL_OUTS" value="11222" /></div>
+      <div class="field"><label>Credit Limit (₹)</label><input id="v_CREDITLIMI" value="50000" /></div>
+    </div>
+    <div class="section-label">Card Config</div>
+    <div class="field-row">
+      <div class="field"><label>Product Type</label><input id="v_PRODUCT" value="Mumbai Bank Credit Card" /></div>
+      <div class="field"><label>EMI Flag (0=No, 1=Yes)</label><input id="v_BOE_TYPE_FLAG" value="0" /></div>
+    </div>
+    <div class="section-label">Previous Interaction</div>
+    <div class="field-row single">
+      <div class="field"><label>Previous Interaction Summary (optional)</label><input id="v_previous_interaction_summary" value="" placeholder="Leave blank if first call" /></div>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>Total Connected Attempts</label><input id="v_total_connected_attempt" value="1" /></div>
+    </div>
+    <button id="startBtn" onclick="startCall()">Start Voice Call</button>
+  </div>
+</div>
+
+<!-- ── CALL SCREEN ───────────────────────────────────────────── -->
+<div id="callScreen">
+  <div class="call-topbar">
+    <div class="logo">🏦</div>
+    <div class="info">
+      <h2>Mumbai Bank</h2>
+      <p id="callCustomerLabel">Collections</p>
+    </div>
+    <div class="timer" id="callTimer">00:00</div>
+  </div>
+  <div class="avatar-area" id="avatarArea">
+    <div class="avatar-ring-outer"></div>
+    <div class="avatar-ring-inner"></div>
+    <div class="avatar">👩</div>
+    <div class="status-text" id="statusText">Connecting…</div>
+    <div class="status-sub"  id="statusSub"></div>
+  </div>
+  <div class="mic-area">
+    <button id="micBtn" class="idle" disabled>🎤</button>
+    <div class="mic-hint" id="micHint">Waiting for bot…</div>
+  </div>
+  <div style="text-align:center; margin-top:12px;">
+    <button id="hangupBtn" onclick="hangUpCall()" style="background:#e53935;color:#fff;border:none;border-radius:50px;padding:10px 28px;font-size:15px;cursor:pointer;display:none;">📵 Hang Up</button>
+  </div>
+  <div class="transcript-area" id="transcript"></div>
+</div>
+
+<!-- ── ENDED BANNER ─────────────────────────────────────────── -->
+<div id="endedBanner">
+  📵 Call Ended
+  <br/>
+  <button id="viewDispositionsBtn" onclick="showTab('dispositions')">View Dispositions →</button>
+</div>
+
+<!-- ── PHONE CALL SCREEN ─────────────────────────────────────── -->
+<div id="phoneCallScreen" style="display:none; width:100%; max-width:480px;">
+  <div class="setup-header">
+    <h1>Twilio Phone Call</h1>
+    <p>Bot calls the customer's real phone number</p>
+  </div>
+  <div class="setup-form">
+    <div class="field"><label>Phone Number (E.164 format)</label>
+      <input id="p_phone" type="tel" value="+91" placeholder="+919876543210" /></div>
+    <div class="field"><label>Customer Name (Hindi)</label>
+      <input id="p_customer_name_hi" value="Ramesh" /></div>
+    <div class="field"><label>Card Last 4 Digits</label>
+      <input id="p_CARDNO" value="2323" /></div>
+    <div class="field"><label>Last Statement Balance (₹)</label>
+      <input id="p_LASTSTMTBAL" value="11222" /></div>
+    <div class="field"><label>Minimum Amount Due (₹)</label>
+      <input id="p_MIN_AMT_DUE" value="1233" /></div>
+    <div class="field"><label>Total Outstanding (₹)</label>
+      <input id="p_TOTAL_OUTS" value="11222" /></div>
+    <div class="field"><label>Credit Limit (₹)</label>
+      <input id="p_CREDITLIMI" value="50000" /></div>
+    <div class="field"><label>Product Type</label>
+      <input id="p_PRODUCT" value="Mumbai Bank Credit Card" /></div>
+    <div class="field"><label>EMI Flag (0=No, 1=Yes)</label>
+      <input id="p_BOE_TYPE_FLAG" value="0" /></div>
+    <div class="field"><label>Previous Interaction Summary</label>
+      <input id="p_previous_interaction_summary" value="" placeholder="Leave blank if first call" /></div>
+    <div class="field"><label>Total Connected Attempts</label>
+      <input id="p_total_connected_attempt" value="1" /></div>
+    <button id="phoneCallBtn" onclick="initiatePhoneCall()">📲 Call Now</button>
+  </div>
+  <div id="phoneCallStatus" style="display:none; margin-top:16px; padding:14px; background:var(--card); border-radius:10px; box-shadow:0 2px 8px rgba(0,0,0,.08);">
+    <p id="phoneCallStatusText" style="font-size:14px; color:var(--muted);"></p>
+    <p id="phoneCallSid" style="font-size:12px; color:var(--muted); word-break:break-all; margin-top:4px;"></p>
+  </div>
+</div>
+
+<!-- ── DISPOSITIONS SCREEN ──────────────────────────────────── -->
+<div id="dispositionsScreen">
+  <div class="disp-header">
+    <div>
+      <h2>Call Dispositions</h2>
+      <p>Click a call to expand all dispositions</p>
+    </div>
+    <button id="refreshBtn" onclick="loadDispositions()">↻ Refresh</button>
+  </div>
+  <div id="dispLoading">Loading…</div>
+  <div id="dispEmpty" class="hidden">No completed calls yet. Start a voice call first.</div>
+  <div id="callList" class="call-list hidden"></div>
+</div>
+
+<script>
+  /* ── State ─────────────────────────────────────────────── */
+  let sessionId    = null;
+  let callState    = 'idle';
+  let mediaRecorder = null;
+  let audioChunks   = [];
+  let timerInterval = null;
+  let callSeconds   = 0;
+  let micStream     = null;
+  let autoRefreshTimer = null;
+
+  // VAD constants
+  const SPEECH_THRESHOLD  = 15;
+  const SILENCE_THRESHOLD = 8;
+  const SILENCE_TIMEOUT   = 1500;
+  const PRE_LISTEN_DELAY  = 350;
+
+  // VAD state
+  let audioContext = null;
+  let analyser     = null;
+  let vadActive    = false;
+  let isSpeaking   = false;
+  let silenceStart = null;
+  let isMuted      = false;
+
+  /* ── Tab Switching ─────────────────────────────────────── */
+  function showTab(tab) {
+    document.getElementById('tab-call').classList.toggle('active', tab === 'call');
+    document.getElementById('tab-phone').classList.toggle('active', tab === 'phone');
+    document.getElementById('tab-disp').classList.toggle('active', tab === 'dispositions');
+
+    const onCall  = tab === 'call';
+    const onPhone = tab === 'phone';
+    document.getElementById('setupScreen').style.display        = onCall && callState === 'idle' ? '' : 'none';
+    document.getElementById('callScreen').style.display         = onCall && callState !== 'idle' ? 'flex' : 'none';
+    if (onCall && callState !== 'idle') document.getElementById('callScreen').style.flexDirection = 'column';
+    document.getElementById('endedBanner').style.display        = onCall && callState === 'ended' ? 'block' : 'none';
+    document.getElementById('phoneCallScreen').style.display    = onPhone ? '' : 'none';
+    document.getElementById('dispositionsScreen').style.display = tab === 'dispositions' ? 'block' : 'none';
+
+    if (tab === 'dispositions') loadDispositions();
+  }
+
+  /* ── Twilio Phone Call ─────────────────────────────────── */
+  async function initiatePhoneCall() {
+    const phone = document.getElementById('p_phone').value.trim();
+    if (!phone || !phone.startsWith('+')) {
+      alert('Enter phone number in E.164 format, e.g. +919876543210');
+      return;
+    }
+    const customerName = document.getElementById('p_customer_name_hi').value.trim() || 'Ramesh';
+    const variables = {
+      customer_name_hi:             customerName,
+      CARDNO:                       document.getElementById('p_CARDNO').value.trim(),
+      LASTSTMTBAL:                  document.getElementById('p_LASTSTMTBAL').value.trim(),
+      MIN_AMT_DUE:                  document.getElementById('p_MIN_AMT_DUE').value.trim(),
+      TOTAL_OUTS:                   document.getElementById('p_TOTAL_OUTS').value.trim(),
+      CREDITLIMI:                   document.getElementById('p_CREDITLIMI').value.trim(),
+      PRODUCT:                      document.getElementById('p_PRODUCT').value.trim(),
+      BOE_TYPE_FLAG:                document.getElementById('p_BOE_TYPE_FLAG').value.trim(),
+      previous_interaction_summary: document.getElementById('p_previous_interaction_summary').value.trim(),
+      total_connected_attempt:      document.getElementById('p_total_connected_attempt').value.trim(),
+    };
+
+    const btn = document.getElementById('phoneCallBtn');
+    btn.disabled = true;
+    btn.textContent = 'Dialing…';
+
+    try {
+      const resp = await fetch('/twilio/call', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          phone_number: phone,
+          model: 'claude-haiku-4-5',
+          customer_name: customerName,
+          advisor_name: 'Vidya',
+          bot_config_path: 'bot.json',
+          variables
+        })
+      });
+      const data = await resp.json();
+      const statusDiv  = document.getElementById('phoneCallStatus');
+      const statusText = document.getElementById('phoneCallStatusText');
+      const sidText    = document.getElementById('phoneCallSid');
+      statusDiv.style.display = '';
+      if (!resp.ok) {
+        statusText.textContent = '❌ Error: ' + data.error;
+        sidText.textContent    = '';
+      } else {
+        statusText.textContent = `✅ Call initiated to ${phone} — status: ${data.status}`;
+        sidText.textContent    = `Call SID: ${data.call_sid}  |  Session: ${data.session_id}`;
+      }
+    } catch (e) {
+      alert('Failed: ' + e.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '📲 Call Now';
+    }
+  }
+
+  /* ── Dispositions ──────────────────────────────────────── */
+  function fmtDuration(secs) {
+    if (secs == null) return '—';
+    const m = Math.floor(secs / 60), s = secs % 60;
+    return `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  }
+
+  function fmtDatetime(iso) {
+    if (!iso) return '—';
+    try {
+      const d = new Date(iso);
+      return d.toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' })
+             + ' · ' + d.toLocaleTimeString('en-IN', { hour:'2-digit', minute:'2-digit' });
+    } catch { return iso; }
+  }
+
+  function buildDispRows(entry, schema) {
+    if (entry.disp_status === 'analyzing') {
+      return schema.map(d =>
+        `<div class="disp-row">
+          <div class="disp-name">${escHtml(d.name)}</div>
+          <div class="disp-analyzing">⏳ Analyzing…</div>
+        </div>`
+      ).join('');
+    }
+    if (!entry.disposition) {
+      return schema.map(d =>
+        `<div class="disp-row">
+          <div class="disp-name">${escHtml(d.name)}</div>
+          <div class="disp-no">—</div>
+        </div>`
+      ).join('');
+    }
+    return schema.map(d => {
+      const result = entry.disposition[d.id] || {};
+      if (!result.occurred) {
+        return `<div class="disp-row">
+          <div class="disp-name">${escHtml(d.name)}</div>
+          <div class="disp-no">No</div>
+        </div>`;
+      }
+      // Build detail string from fields
+      const details = d.fields
+        .map(f => result[f.key] ? escHtml(result[f.key]) : null)
+        .filter(Boolean)
+        .join(' · ');
+      return `<div class="disp-row">
+        <div class="disp-name">${escHtml(d.name)}</div>
+        <div class="disp-yes">Yes</div>
+        ${details ? `<div class="disp-detail">${details}</div>` : ''}
+      </div>`;
+    }).join('');
+  }
+
+  async function loadDispositions() {
+    clearTimeout(autoRefreshTimer);
+    document.getElementById('dispLoading').classList.remove('hidden');
+    document.getElementById('dispEmpty').classList.add('hidden');
+    document.getElementById('callList').classList.add('hidden');
+
+    try {
+      const resp = await fetch('/api/dispositions');
+      const data = await resp.json();
+      const calls  = data.calls  || [];
+      const schema = data.schema || [];
+
+      document.getElementById('dispLoading').classList.add('hidden');
+
+      if (!calls.length) {
+        document.getElementById('dispEmpty').classList.remove('hidden');
+        return;
+      }
+
+      const list = document.getElementById('callList');
+      list.innerHTML = '';
+      let anyAnalyzing = false;
+
+      calls.forEach(e => {
+        if (e.disp_status === 'analyzing') anyAnalyzing = true;
+
+        const item = document.createElement('div');
+        item.className = 'call-item';
+        item.innerHTML = `
+          <div class="call-summary" onclick="toggleCall(this)">
+            <div class="call-num">${e.call_id}</div>
+            <div class="call-meta">
+              <div class="name">${escHtml(e.customer_name || 'Unknown')}</div>
+              <div class="sub">${fmtDatetime(e.start_time)}</div>
+            </div>
+            <div class="call-dur">${fmtDuration(e.duration_seconds)}</div>
+            <div class="call-chevron">▶</div>
+          </div>
+          <div class="call-dispositions">
+            ${buildDispRows(e, schema)}
+          </div>`;
+        list.appendChild(item);
+      });
+
+      list.classList.remove('hidden');
+      if (anyAnalyzing) autoRefreshTimer = setTimeout(loadDispositions, 5000);
+    } catch (err) {
+      document.getElementById('dispLoading').textContent = 'Failed to load: ' + err.message;
+    }
+  }
+
+  function toggleCall(summaryEl) {
+    summaryEl.closest('.call-item').classList.toggle('open');
+  }
+
+  /* ── Helpers ───────────────────────────────────────────── */
+  function setState(s) {
+    callState = s;
+    const micBtn     = document.getElementById('micBtn');
+    const statusText = document.getElementById('statusText');
+    const statusSub  = document.getElementById('statusSub');
+    const micHint    = document.getElementById('micHint');
+    const avatarArea = document.getElementById('avatarArea');
+    const hangupBtn  = document.getElementById('hangupBtn');
+    if (hangupBtn) hangupBtn.style.display = (s === 'ended' || s === 'idle' || s === 'connecting') ? 'none' : 'inline-block';
+
+    micBtn.className = 'idle';
+    micBtn.disabled  = true;
+    avatarArea.classList.remove('speaking', 'listening');
+
+    switch (s) {
+      case 'bot_speaking':
+        avatarArea.classList.add('speaking');
+        statusText.textContent = 'Bot is speaking…';
+        statusSub.textContent  = '';
+        micBtn.textContent     = '🎤';
+        micHint.textContent    = 'Please wait…';
+        break;
+      case 'listening':
+        avatarArea.classList.add('listening');
+        statusText.textContent = 'Listening…';
+        statusSub.textContent  = 'Speak when ready';
+        micBtn.className       = isMuted ? 'muted' : 'ready';
+        micBtn.textContent     = isMuted ? '🔇' : '🎤';
+        micBtn.disabled        = false;
+        micHint.textContent    = isMuted ? 'Muted — click to unmute' : 'Auto-detecting your voice…';
+        break;
+      case 'recording':
+        statusText.textContent = 'Recording…';
+        statusSub.textContent  = '';
+        micBtn.className       = 'recording';
+        micBtn.textContent     = '🔴';
+        micBtn.disabled        = true;
+        micHint.textContent    = 'Recording your voice…';
+        break;
+      case 'processing':
+        statusText.textContent = 'Processing…';
+        statusSub.textContent  = '';
+        micBtn.textContent     = '🎤';
+        micHint.textContent    = 'Transcribing & sending…';
+        break;
+      case 'ended':
+        statusText.textContent = 'Call Ended';
+        statusSub.textContent  = '';
+        micBtn.textContent     = '🎤';
+        micHint.textContent    = '';
+        document.getElementById('endedBanner').style.display = 'block';
+        clearInterval(timerInterval);
+        break;
+    }
+  }
+
+  function addTranscript(who, text) {
+    const box = document.getElementById('transcript');
+    const row = document.createElement('div');
+    row.className = `t-row ${who}`;
+    row.innerHTML = `<span class="t-who">${who === 'bot' ? 'Bot' : 'You'}</span><span class="t-text">${escHtml(text)}</span>`;
+    box.appendChild(row);
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function escHtml(t) {
+    return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  function detectLanguage(text) { return /[ऀ-ॿ]/.test(text) ? 'hi-IN' : 'en-IN'; }
+
+  const MAX_CALL_SECONDS = 180;
+
+  function updateTimer() {
+    callSeconds++;
+    const m = String(Math.floor(callSeconds / 60)).padStart(2, '0');
+    const s = String(callSeconds % 60).padStart(2, '0');
+    document.getElementById('callTimer').textContent = `${m}:${s}`;
+    if (callSeconds >= MAX_CALL_SECONDS && callState !== 'ended') endCallByTimeout();
+  }
+
+  async function endCallByTimeout() {
+    setState('ended');
+    stopVAD();
+    clearInterval(timerInterval);
+    const msg = 'Thank you for your time. Our team will follow up shortly. Goodbye.';
+    addTranscript('bot', msg);
+    if (sessionId) fetch('/api/end', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ session_id: sessionId }) }).catch(() => {});
+    await playTTS(msg);
+    setTimeout(() => location.reload(), 2000);
+  }
+
+  async function hangUpCall() {
+    if (!sessionId) return;
+    setState('ended');
+    stopVAD();
+    clearInterval(timerInterval);
+    document.getElementById('hangupBtn').style.display = 'none';
+    try {
+      await fetch('/api/end', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ session_id: sessionId }) });
+    } catch(e) {}
+    setTimeout(() => location.reload(), 1500);
+  }
+
+  /* ── TTS ────────────────────────────────────────────────── */
+  async function playTTS(text) {
+    setState('bot_speaking');
+    const language = detectLanguage(text);
+    try {
+      const resp = await fetch('/api/tts', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text, language })
+      });
+      if (!resp.ok) throw new Error(`TTS HTTP ${resp.status}`);
+      const blob = await resp.blob();
+      const url  = URL.createObjectURL(blob);
+      await new Promise((resolve) => {
+        const audio = new Audio(url);
+        audio.onended = () => { URL.revokeObjectURL(url); resolve(); };
+        audio.onerror = () => { URL.revokeObjectURL(url); resolve(); };
+        audio.play().catch(resolve);
+      });
+    } catch (e) {
+      console.error('TTS error:', e);
+      await new Promise(r => setTimeout(r, 1200));
+    }
+  }
+
+  /* ── STT ────────────────────────────────────────────────── */
+  async function sendAudioToSTT(blob) {
+    setState('processing');
+    const form = new FormData();
+    form.append('audio', blob, 'recording.webm');
+    if (sessionId) form.append('session_id', sessionId);
+    const resp = await fetch('/api/stt', { method: 'POST', body: form });
+    const data = await resp.json();
+    if (!resp.ok || data.error) throw new Error(data.error || 'STT failed');
+    return data.transcript;
+  }
+
+  /* ── Bot send/receive ───────────────────────────────────── */
+  async function sendToBot(userText) {
+    addTranscript('user', userText);
+    const resp = await fetch('/api/send', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ session_id: sessionId, message: userText })
+    });
+    const data = await resp.json();
+    if (!resp.ok) throw new Error(data.error || 'Bot error');
+    return data;
+  }
+
+  /* ── VAD / Auto-listen ──────────────────────────────────── */
+  function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+  async function initAudioAnalyser() {
+    if (!micStream) {
+      micStream = await navigator.mediaDevices.getUserMedia({
+        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+      });
+    }
+    if (!audioContext) {
+      audioContext = new (window.AudioContext || window.webkitAudioContext)();
+      const src = audioContext.createMediaStreamSource(micStream);
+      analyser = audioContext.createAnalyser();
+      analyser.fftSize = 256;
+      src.connect(analyser);
+    }
+  }
+
+  async function startAutoListen() {
+    if (isMuted || callState === 'ended') return;
+    try {
+      await initAudioAnalyser();
+    } catch (e) {
+      console.error('Mic error:', e);
+      alert('Microphone access denied. Please allow mic and refresh.');
+      return;
+    }
+    setState('listening');
+    await sleep(PRE_LISTEN_DELAY);
+    if (callState !== 'listening') return;
+
+    vadActive    = true;
+    isSpeaking   = false;
+    silenceStart = null;
+    const buffer = new Uint8Array(analyser.fftSize);
+
+    function vadTick() {
+      if (!vadActive || callState === 'ended') return;
+      if (callState !== 'listening' && callState !== 'recording') return;
+
+      analyser.getByteTimeDomainData(buffer);
+      const rms = Math.sqrt(buffer.reduce((s, v) => s + (v - 128) ** 2, 0) / buffer.length);
+
+      if (!isSpeaking && rms > SPEECH_THRESHOLD && callState === 'listening') {
+        isSpeaking   = true;
+        silenceStart = null;
+        audioChunks  = [];
+        mediaRecorder = new MediaRecorder(micStream);
+        mediaRecorder.ondataavailable = e => { if (e.data.size > 0) audioChunks.push(e.data); };
+        mediaRecorder.onstop = onRecordingStop;
+        mediaRecorder.start();
+        setState('recording');
+      } else if (isSpeaking && callState === 'recording') {
+        if (rms < SILENCE_THRESHOLD) {
+          if (!silenceStart) silenceStart = Date.now();
+          if (Date.now() - silenceStart > SILENCE_TIMEOUT) {
+            isSpeaking = false;
+            vadActive  = false;
+            mediaRecorder.stop();
+            return;
+          }
+        } else {
+          silenceStart = null;
+        }
+      }
+
+      requestAnimationFrame(vadTick);
+    }
+
+    requestAnimationFrame(vadTick);
+  }
+
+  function stopVAD() {
+    vadActive    = false;
+    isSpeaking   = false;
+    silenceStart = null;
+    if (mediaRecorder && mediaRecorder.state === 'recording') mediaRecorder.stop();
+  }
+
+  function toggleMute() {
+    if (callState !== 'listening') return;
+    isMuted = !isMuted;
+    if (isMuted) {
+      stopVAD();
+      setState('listening');
+    } else {
+      startAutoListen();
+    }
+  }
+
+  async function onRecordingStop() {
+    if (audioChunks.length === 0) { startAutoListen(); return; }
+    const blob = new Blob(audioChunks, { type: 'audio/webm' });
+    audioChunks = [];
+    try {
+      const transcript = await sendAudioToSTT(blob);
+      if (!transcript || !transcript.trim()) { startAutoListen(); return; }
+      const botData = await sendToBot(transcript.trim());
+      if (botData.call_ended) {
+        setState('ended');
+        stopVAD();
+        clearInterval(timerInterval);
+        addTranscript('bot', botData.message);
+        await playTTS(botData.message);
+        setTimeout(() => location.reload(), 2000);
+        return;
+      }
+      addTranscript('bot', botData.message);
+      await playTTS(botData.message);
+      startAutoListen();
+    } catch (e) {
+      console.error('Error:', e);
+      document.getElementById('statusSub').textContent = 'Error: ' + e.message;
+      startAutoListen();
+    }
+  }
+
+  /* ── Mic button — mute/unmute toggle ───────────────────── */
+  const micBtn = document.getElementById('micBtn');
+  micBtn.addEventListener('click',    toggleMute);
+  micBtn.addEventListener('touchend', e => { e.preventDefault(); toggleMute(); });
+
+  /* ── Start call ─────────────────────────────────────────── */
+  async function startCall() {
+    const customerName = document.getElementById('v_customer_name_hi').value.trim() || 'Ramesh';
+    const variables = {
+      customer_name_hi:             document.getElementById('v_customer_name_hi').value.trim(),
+      CARDNO:                       document.getElementById('v_CARDNO').value.trim(),
+      LASTSTMTBAL:                  document.getElementById('v_LASTSTMTBAL').value.trim(),
+      MIN_AMT_DUE:                  document.getElementById('v_MIN_AMT_DUE').value.trim(),
+      TOTAL_OUTS:                   document.getElementById('v_TOTAL_OUTS').value.trim(),
+      CREDITLIMI:                   document.getElementById('v_CREDITLIMI').value.trim(),
+      PRODUCT:                      document.getElementById('v_PRODUCT').value.trim(),
+      BOE_TYPE_FLAG:                document.getElementById('v_BOE_TYPE_FLAG').value.trim(),
+      previous_interaction_summary: document.getElementById('v_previous_interaction_summary').value.trim(),
+      total_connected_attempt:      document.getElementById('v_total_connected_attempt').value.trim(),
+    };
+
+    const startBtn = document.getElementById('startBtn');
+    startBtn.disabled = true;
+    startBtn.textContent = 'Connecting…';
+
+    try {
+      const resp = await fetch('/api/start', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model: 'claude-haiku-4-5',
+          customer_name: customerName,
+          advisor_name: 'Vidya',
+          bot_config_path: 'bot.json',
+          variables
+        })
+      });
+      const data = await resp.json();
+      if (!resp.ok) { alert('Error: ' + data.error); startBtn.disabled = false; startBtn.textContent = 'Start Voice Call'; return; }
+
+      sessionId = data.session_id;
+      callState = 'connecting';
+
+      document.getElementById('setupScreen').style.display = 'none';
+      const cs = document.getElementById('callScreen');
+      cs.style.display = 'flex';
+      cs.style.flexDirection = 'column';
+      document.getElementById('callCustomerLabel').textContent = customerName;
+
+      timerInterval = setInterval(updateTimer, 1000);
+
+      addTranscript('bot', data.message);
+      await playTTS(data.message);
+      startAutoListen();
+    } catch (e) {
+      alert('Failed to start: ' + e.message);
+      startBtn.disabled = false;
+      startBtn.textContent = 'Start Voice Call';
+    }
+  }
+</script>
+</body>
+</html>

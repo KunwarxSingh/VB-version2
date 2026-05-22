@@ -1,0 +1,136 @@
+{
+  "name": "Multi Agent Bot",
+  "supervisor_config": {
+    "initial_agent": "agent_alpha",
+    "system_prompt": "Route to the appropriate agent."
+  },
+  "agents": {
+    "agent_alpha": {
+      "name": "Agent Alpha",
+      "description": "Agent number 1",
+      "system_prompt": "You are agent_alpha. Handle conversations appropriately.",
+      "available_agents": [
+        "agent_beta"
+      ],
+      "next_agent_description": "Route to agent_beta",
+      "knowledge_base": [
+        "I am agent_alpha"
+      ]
+    },
+    "agent_beta": {
+      "name": "Agent Beta",
+      "description": "Agent number 2",
+      "system_prompt": "You are agent_beta. Handle conversations appropriately.",
+      "available_agents": [
+        "agent_gamma"
+      ],
+      "next_agent_description": "Route to agent_gamma",
+      "knowledge_base": [
+        "I am agent_beta"
+      ]
+    },
+    "agent_gamma": {
+      "name": "Agent Gamma",
+      "description": "Agent number 3",
+      "system_prompt": "You are agent_gamma. Handle conversations appropriately.",
+      "available_agents": [
+        "agent_delta"
+      ],
+      "next_agent_description": "Route to agent_delta",
+      "knowledge_base": [
+        "I am agent_gamma"
+      ]
+    },
+    "agent_delta": {
+      "name": "Agent Delta",
+      "description": "Agent number 4",
+      "system_prompt": "You are agent_delta. Handle conversations appropriately.",
+      "available_agents": [
+        "agent_epsilon"
+      ],
+      "next_agent_description": "Route to agent_epsilon",
+      "knowledge_base": [
+        "I am agent_delta"
+      ]
+    },
+    "agent_epsilon": {
+      "name": "Agent Epsilon",
+      "description": "Agent number 5",
+      "system_prompt": "You are agent_epsilon. Handle conversations appropriately.",
+      "available_agents": [
+        "agent_zeta"
+      ],
+      "next_agent_description": "Route to agent_zeta",
+      "knowledge_base": [
+        "I am agent_epsilon"
+      ]
+    },
+    "agent_zeta": {
+      "name": "Agent Zeta",
+      "description": "Agent number 6",
+      "system_prompt": "You are agent_zeta. Handle conversations appropriately.",
+      "available_agents": [
+        "agent_eta"
+      ],
+      "next_agent_description": "Route to agent_eta",
+      "knowledge_base": [
+        "I am agent_zeta"
+      ]
+    },
+    "agent_eta": {
+      "name": "Agent Eta",
+      "description": "Agent number 7",
+      "system_prompt": "You are agent_eta. Handle conversations appropriately.",
+      "available_agents": [
+        "agent_theta"
+      ],
+      "next_agent_description": "Route to agent_theta",
+      "knowledge_base": [
+        "I am agent_eta"
+      ]
+    },
+    "agent_theta": {
+      "name": "Agent Theta",
+      "description": "Agent number 8",
+      "system_prompt": "You are agent_theta. Handle conversations appropriately.",
+      "available_agents": [
+        "agent_iota"
+      ],
+      "next_agent_description": "Route to agent_iota",
+      "knowledge_base": [
+        "I am agent_theta"
+      ]
+    },
+    "agent_iota": {
+      "name": "Agent Iota",
+      "description": "Agent number 9",
+      "system_prompt": "You are agent_iota. Handle conversations appropriately.",
+      "available_agents": [
+        "agent_kappa"
+      ],
+      "next_agent_description": "Route to agent_kappa",
+      "knowledge_base": [
+        "I am agent_iota"
+      ]
+    },
+    "agent_kappa": {
+      "name": "Agent Kappa",
+      "description": "Agent number 10",
+      "system_prompt": "You are agent_kappa. Handle conversations appropriately.",
+      "available_agents": [],
+      "next_agent_description": "",
+      "knowledge_base": [
+        "I am agent_kappa"
+      ],
+      "metadata": {
+        "tools": [
+          {
+            "tool_id": "end_call",
+            "Final_Message_Prompt": "Goodbye!",
+            "End_Call_Condition": "When user says goodbye"
+          }
+        ]
+      }
+    }
+  }
+}

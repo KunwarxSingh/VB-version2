@@ -1,0 +1,39 @@
+{
+  "initialising_prompt": "You are analyzing a transcript of a bank collections call between an agent and a customer regarding an overdue credit card payment. Answer strictly based on what is explicitly stated in the transcript.",
+  "dispositions": [
+    {
+      "id": "promise_to_pay",
+      "name": "Promise-to-Pay",
+      "prompt": "Did the customer make a Promise-to-Pay on this call — i.e., commit to paying by a specific date?\n\nIf YES: respond in exactly this format: Yes | [exact date as mentioned] | [exact amount as mentioned, or 'Full outstanding']\nIf NO: respond with exactly: No",
+      "fields": [
+        {"key": "date",   "label": "Payment Date"},
+        {"key": "amount", "label": "Amount"}
+      ]
+    },
+    {
+      "id": "already_paid",
+      "name": "Already-Paid",
+      "prompt": "Did the customer claim they have already made the payment before this call?\n\nIf YES: respond in exactly this format: Yes | [payment mode e.g. UPI/NEFT/cash] | [date of payment as mentioned]\nIf NO: respond with exactly: No",
+      "fields": [
+        {"key": "mode", "label": "Payment Mode"},
+        {"key": "date", "label": "Payment Date"}
+      ]
+    },
+    {
+      "id": "callback_request",
+      "name": "Callback-Request",
+      "prompt": "Did the customer request to be called back at a later time or date?\n\nIf YES: respond in exactly this format: Yes | [exact time/date requested as mentioned]\nIf NO: respond with exactly: No",
+      "fields": [
+        {"key": "time", "label": "Requested Time"}
+      ]
+    },
+    {
+      "id": "dispute_transfer",
+      "name": "Dispute / Transfer-to-Human",
+      "prompt": "Did the call result in a dispute, outright refusal to pay, or a need to escalate to a human agent?\n\nIf YES: respond in exactly this format: Yes | [one-sentence reason]\nIf NO: respond with exactly: No",
+      "fields": [
+        {"key": "reason", "label": "Reason"}
+      ]
+    }
+  ]
+}

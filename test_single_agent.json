@@ -1,0 +1,19 @@
+{
+  "name": "Single Agent Bot",
+  "supervisor_config": {
+    "initial_agent": "solo_agent",
+    "system_prompt": "Route to solo_agent always."
+  },
+  "agents": {
+    "solo_agent": {
+      "name": "Solo Agent",
+      "description": "Handles everything",
+      "system_prompt": "You handle all conversations.",
+      "available_agents": [],
+      "next_agent_description": "",
+      "knowledge_base": [
+        "I am the only agent"
+      ]
+    }
+  }
+}
